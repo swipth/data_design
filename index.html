@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>传统医药上市公司 · 数据架构与数据安全</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">数据 <span>架构与安全</span></div>
+      <nav aria-label="页面导航">
+        <ul>
+          <li><a href="#principles">设计原则</a></li>
+          <li><a href="#model">双维模型</a></li>
+          <li><a href="#classification">数据密级</a></li>
+          <li><a href="#operations">操作权限</a></li>
+          <li><a href="#data-arch">数据架构</a></li>
+          <li><a href="#lims">LIMS 矩阵</a></li>
+          <li><a href="#redlines">行业红线</a></li>
+          <li><a href="#governance">定级治理</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="hero-inner">
+      <h1>数据架构与数据安全体系规划设计</h1>
+      <p class="lead">
+        承接信息化产品蓝图（OA / HR / BIP / WMS / MES / LIMS / CRM / BI / 企业 AI 知识库），
+        权限级别<strong>不能</strong>仅按「绝密 / 秘密 / 内部公开」划分。
+        须同时满足 <strong>GMP 数据完整性</strong>（防篡改、可追溯、职责分离）与<strong>经营保密</strong>；
+        两者冲突时，<strong>合规要求优先</strong>。
+      </p>
+      <div class="pill-row">
+        <span class="pill">密级 × 操作</span>
+        <span class="pill">职责分离</span>
+        <span class="pill">审计追踪</span>
+        <span class="pill">行级隔离</span>
+        <span class="pill">权限矩阵归档</span>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <section id="principles">
+      <h2>设计原则</h2>
+      <p class="section-desc">数据安全架构与业务系统建设同步规划，避免「系统先上、权限后补」导致飞检缺陷。</p>
+      <div class="principle-grid">
+        <article class="principle-card">
+          <h4>合规优先于便利</h4>
+          <p>L4 合规数据默认禁止删除；已生效数据修改必须走偏差/变更，且留审计追踪。</p>
+        </article>
+        <article class="principle-card">
+          <h4>双维度定权</h4>
+          <p>先定义数据密级（谁能看），再定义操作权限（能做什么）；L3 及以上必须拆分到动作级。</p>
+        </article>
+        <article class="principle-card">
+          <h4>最小权限 + 即时回收</h4>
+          <p>按岗位矩阵授权；离职/转岗即时触发权限回收，至少半年一次全量权限审计。</p>
+        </article>
+        <article class="principle-card">
+          <h4>业务与系统权分离</h4>
+          <p>IT 系统管理员可管理账号与角色，但不得查看或修改检验结果等业务内容。</p>
+        </article>
+      </div>
+      <div class="highlight-box">
+        <strong>定级依据：</strong>参照《数据安全法》分类分级精神，结合 GMP 计算机化系统附录与各部门数据源清单；各系统单独维护经质量负责人批准的《计算机化系统权限矩阵表》。
+      </div>
+    </section>
+
+    <section id="model">
+      <h2>双维度权限模型</h2>
+      <p class="section-desc">横轴为数据密级（L1–L4），纵轴为操作动作；交集单元格定义「在某密级上允许的角色与系统策略」。</p>
+      <div class="model-2d">
+        <div class="diagram-wrap">
+          <svg class="arch-canvas" viewBox="0 0 880 420" role="img" aria-label="数据密级与操作权限二维模型">
+            <defs>
+              <linearGradient id="axisGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#60a5fa"/>
+                <stop offset="33%" style="stop-color:#14b8a6"/>
+                <stop offset="66%" style="stop-color:#f59e0b"/>
+                <stop offset="100%" style="stop-color:#ec4899"/>
+              </linearGradient>
+            </defs>
+            <text x="440" y="28" text-anchor="middle" fill="#2a4070" font-size="14" font-weight="600">数据密级（谁能看） →</text>
+            <text x="28" y="210" text-anchor="middle" fill="#2a4070" font-size="14" font-weight="600" transform="rotate(-90 28 210)">操作权限（能做什么） →</text>
+
+            <rect x="120" y="50" width="740" height="8" rx="4" fill="url(#axisGrad)" opacity="0.85"/>
+            <text x="170" y="78" text-anchor="middle" fill="#2563eb" font-size="11" font-weight="600">L1 公开</text>
+            <text x="340" y="78" text-anchor="middle" fill="#0f766e" font-size="11" font-weight="600">L2 受控</text>
+            <text x="510" y="78" text-anchor="middle" fill="#b45309" font-size="11" font-weight="600">L3 商密</text>
+            <text x="680" y="78" text-anchor="middle" fill="#be185d" font-size="11" font-weight="600">L4 合规</text>
+
+            <g font-size="10" fill="#5c6f9a">
+              <text x="70" y="125" text-anchor="end">查看</text>
+              <text x="70" y="175" text-anchor="end">创建/录入</text>
+              <text x="70" y="225" text-anchor="end">修改</text>
+              <text x="70" y="275" text-anchor="end">审核/批准</text>
+              <text x="70" y="325" text-anchor="end">删除</text>
+              <text x="70" y="375" text-anchor="end">系统管理</text>
+            </g>
+
+            <g stroke="#e0f2fe" stroke-width="1">
+              <line x1="120" y1="110" x2="860" y2="110"/>
+              <line x1="120" y1="160" x2="860" y2="160"/>
+              <line x1="120" y1="210" x2="860" y2="210"/>
+              <line x1="120" y1="260" x2="860" y2="260"/>
+              <line x1="120" y1="310" x2="860" y2="310"/>
+              <line x1="120" y1="360" x2="860" y2="360"/>
+              <line x1="280" y1="95" x2="280" y2="385"/>
+              <line x1="450" y1="95" x2="450" y2="385"/>
+              <line x1="620" y1="95" x2="620" y2="385"/>
+              <line x1="790" y1="95" x2="790" y2="385"/>
+            </g>
+
+            <rect x="630" y="288" width="145" height="28" rx="6" fill="#fce7f3" stroke="#f9a8d4"/>
+            <text x="702" y="306" text-anchor="middle" fill="#be185d" font-size="9" font-weight="600">删除：默认全员禁止</text>
+
+            <rect x="630" y="238" width="145" height="28" rx="6" fill="#fce7f3" stroke="#f9a8d4"/>
+            <text x="702" y="256" text-anchor="middle" fill="#be185d" font-size="9">批准≠录入人</text>
+
+            <rect x="460" y="188" width="145" height="28" rx="6" fill="#fffbeb" stroke="#fde68a"/>
+            <text x="532" y="206" text-anchor="middle" fill="#b45309" font-size="9">修改需审批/脱敏</text>
+
+            <rect x="630" y="138" width="145" height="28" rx="6" fill="#fce7f3" stroke="#f9a8d4"/>
+            <text x="702" y="156" text-anchor="middle" fill="#be185d" font-size="9">个人账号绑定</text>
+
+            <rect x="460" y="338" width="145" height="28" rx="6" fill="#f0fdfa" stroke="#99f6e4"/>
+            <text x="532" y="356" text-anchor="middle" fill="#0f766e" font-size="9">IT 无业务数据权</text>
+
+            <path class="arch-link guard" d="M120 95 L860 385" opacity="0.35"/>
+            <text x="440" y="408" text-anchor="middle" fill="#5c6f9a" font-size="10">密级越高 → 允许的操作集合越小；L4 以只读/受控修改 + 电子签名为核心</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section id="classification">
+      <h2>第一维：数据密级（L1–L4）</h2>
+      <p class="section-desc">定义「谁能看」；所有业务系统应在元数据或主数据层登记默认密级，支撑统一策略下发。</p>
+
+      <div class="level-stack" style="margin-bottom: 1.5rem;">
+        <article class="level-band l4-band">
+          <h3><span class="tag">L4</span> 核心合规数据</h3>
+          <p>直接决定产品放行、触及 GMP 红线；篡改即可能构成严重缺陷。</p>
+          <p class="examples">典型：EBR、LIMS 检验原始数据/色谱图/电子签名、稳定性原始数据、审计追踪日志。</p>
+        </article>
+        <article class="level-band l3-band">
+          <h3><span class="tag">L3</span> 商业秘密 / 敏感经营数据</h3>
+          <p>泄露损害竞争力或构成商业风险；对外共享须脱敏，下载与外发须审批。</p>
+          <p class="examples">典型：提取工艺参数、在研处方、集采报价模型、未公告业绩快报。</p>
+        </article>
+        <article class="level-band l2-band">
+          <h3><span class="tag">L2</span> 内部受控数据</h3>
+          <p>限于履职所需知悉；按部门/岗位矩阵授权，离职即时回收。</p>
+          <p class="examples">典型：供应商审计报告、销售流向明细、员工薪酬、偏差调查报告。</p>
+        </article>
+        <article class="level-band l1-band">
+          <h3><span class="tag">L1</span> 公开 / 内部公开</h3>
+          <p>可对内全员或依法对外披露；基础访问控制即可。</p>
+          <p class="examples">典型：已披露年报、内部培训通知、制度公告。</p>
+        </article>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>密级</th>
+              <th>定义</th>
+              <th>医药行业典型数据</th>
+              <th>权限管控要点</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="td-l4">L4</td>
+              <td>放行与 GMP 红线数据</td>
+              <td>EBR、LIMS 原始检验数据、稳定性原始数据、审计追踪</td>
+              <td>只读或不可见；修改走受控流程；<strong>禁止业务人员删除</strong></td>
+            </tr>
+            <tr>
+              <td class="td-l3">L3</td>
+              <td>商密与敏感经营</td>
+              <td>工艺参数、在研处方、集采测算、未公告快报</td>
+              <td>项目/角色授权；外发脱敏；下载外发审批</td>
+            </tr>
+            <tr>
+              <td class="td-l2">L2</td>
+              <td>内部受控</td>
+              <td>供应商审计、流向明细、薪酬、偏差报告</td>
+              <td>部门/岗位矩阵；离职回收</td>
+            </tr>
+            <tr>
+              <td class="td-l1">L1</td>
+              <td>公开/内公</td>
+              <td>年报、培训通知、制度公告</td>
+              <td>基础访问控制</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="operations">
+      <h2>第二维：操作权限</h2>
+      <p class="section-desc">L3 及以上不能仅分「看/不看」；动作拆分是 GMP 职责分离的落地形式。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>权限动作</th>
+              <th>含义</th>
+              <th>医药场景关键约束</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>查看</strong></td>
+              <td>只读，不可复制下载（可配置）</td>
+              <td>审计追踪查看权独立授予，不随「能看业务数据」默认开放</td>
+            </tr>
+            <tr>
+              <td><strong>创建/录入</strong></td>
+              <td>产生新记录</td>
+              <td>绑定唯一个人账号，禁止共享账号</td>
+            </tr>
+            <tr>
+              <td><strong>修改</strong></td>
+              <td>更改已有数据</td>
+              <td>仅限未生效/未放行；已生效须偏差/变更；<strong>申请人与批准人分离</strong></td>
+            </tr>
+            <tr>
+              <td><strong>审核/批准</strong></td>
+              <td>电子签名确认</td>
+              <td>签名与操作人唯一绑定；审核人不得为录入人</td>
+            </tr>
+            <tr>
+              <td><strong>删除</strong></td>
+              <td>移除记录</td>
+              <td><strong>默认不授予任何人</strong>；确需删除由非利益相关方（如 IT）执行，双人复核</td>
+            </tr>
+            <tr>
+              <td><strong>系统管理</strong></td>
+              <td>账号、角色、系统参数</td>
+              <td>不得授予 QA/QC/生产操作员；建议 IT 或独立系统管理员</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="data-arch">
+      <h2>数据安全架构（逻辑分层）</h2>
+      <p class="section-desc">与产品系统架构对齐：在数据产生侧打标，在访问层统一鉴权，在审计层不可篡改留痕。</p>
+
+      <div class="diagram-wrap" style="margin-bottom: 1.25rem;">
+        <svg class="arch-canvas" viewBox="0 0 880 340" role="img" aria-label="数据安全逻辑架构">
+          <defs>
+            <linearGradient id="gSrc" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:#60a5fa"/><stop offset="100%" style="stop-color:#3b82f6"/>
+            </linearGradient>
+            <linearGradient id="gGov" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:#a78bfa"/><stop offset="100%" style="stop-color:#8b5cf6"/>
+            </linearGradient>
+            <linearGradient id="gGate" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:#f472b6"/><stop offset="100%" style="stop-color:#ec4899"/>
+            </linearGradient>
+          </defs>
+          <rect class="arch-node" x="40" y="20" width="800" height="48" rx="8" fill="url(#gGov)"/>
+          <text x="440" y="48" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">治理与合规：权限矩阵 · 半年审计 · 三方会签 · 验证文件归档</text>
+
+          <path class="arch-link" d="M440 68 L440 88"/>
+          <rect class="arch-node" x="120" y="88" width="640" height="44" rx="8" fill="url(#gGate)"/>
+          <text x="440" y="115" text-anchor="middle" fill="#fff" font-size="12">统一访问层：SSO · RBAC · 行级权限（区域+品种）· 导出审批 · 防泄漏策略</text>
+
+          <path class="arch-link guard" d="M200 132 L200 152" marker-end="none"/>
+          <path class="arch-link guard" d="M440 132 L440 152"/>
+          <path class="arch-link guard" d="M680 132 L680 152"/>
+
+          <rect x="60" y="152" width="240" height="56" rx="8" fill="#e0f2fe" stroke="#7dd3fc"/>
+          <text x="180" y="176" text-anchor="middle" fill="#2a4070" font-size="11" font-weight="600">密级与标签</text>
+          <text x="180" y="194" text-anchor="middle" fill="#5c6f9a" font-size="9">L1–L4 元数据 · 数据目录</text>
+
+          <rect x="320" y="152" width="240" height="56" rx="8" fill="#e0f2fe" stroke="#7dd3fc"/>
+          <text x="440" y="176" text-anchor="middle" fill="#2a4070" font-size="11" font-weight="600">审计与完整性</text>
+          <text x="440" y="194" text-anchor="middle" fill="#5c6f9a" font-size="9">审计追踪 · 电子签名 · 不可删</text>
+
+          <rect x="580" y="152" width="240" height="56" rx="8" fill="#e0f2fe" stroke="#7dd3fc"/>
+          <text x="700" y="176" text-anchor="middle" fill="#2a4070" font-size="11" font-weight="600">交换与脱敏</text>
+          <text x="700" y="194" text-anchor="middle" fill="#5c6f9a" font-size="9">API 网关 · 外发脱敏 · 水印</text>
+
+          <path class="arch-link" d="M440 208 L440 228"/>
+          <rect class="arch-node" x="40" y="228" width="800" height="52" rx="8" fill="url(#gSrc)"/>
+          <text x="440" y="252" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">数据源系统层</text>
+          <text x="440" y="268" text-anchor="middle" fill="#fff" font-size="10" opacity="0.95">OA · LIMS · MES · WMS · CRM · BIP · HR · 企业 AI 知识库</text>
+
+          <text x="440" y="318" text-anchor="middle" fill="#5c6f9a" font-size="10">数据流：产生即定密 → 经访问层鉴权 → 操作写入审计追踪 → 报表/AI 仅消费已授权脱敏视图</text>
+        </svg>
+      </div>
+
+      <div class="arch-stack">
+        <div class="arch-layer top">
+          <h3>消费与分析层</h3>
+          <p>BI、合规仪表盘、企业 AI 知识库仅引用已授权视图；L4 原始数据不得进入开放 RAG 索引。</p>
+          <div class="chips"><span class="chip">BI</span><span class="chip">合规报表</span><span class="chip">RAG 白名单</span></div>
+        </div>
+        <div class="arch-layer shield">
+          <h3>安全与控制层</h3>
+          <p>统一身份、角色矩阵、密级策略、导出审批、DLP 与水印；与 BIP/OA 费控证据链 ID 贯通。</p>
+          <div class="chips"><span class="chip">SSO</span><span class="chip">RBAC</span><span class="chip">RLS</span><span class="chip">审计追踪</span></div>
+        </div>
+        <div class="arch-layer">
+          <h3>主数据与密级登记</h3>
+          <p>组织、人员、物料、客商与「默认密级」同步自 HR/BIP；工艺参数对象标记 L3，批记录对象标记 L4。</p>
+          <div class="chips"><span class="chip">数据目录</span><span class="chip">标签</span><span class="chip">保留期限</span></div>
+        </div>
+        <div class="arch-layer">
+          <h3>业务产生层</h3>
+          <p>各系统内嵌职责分离与电子签名；临时数据生命周期由 IT 双人复核删除。</p>
+          <div class="chips"><span class="chip">LIMS</span><span class="chip">MES</span><span class="chip">WMS</span><span class="chip">CRM</span><span class="chip">OA</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="lims">
+      <h2>系统权限矩阵示例：LIMS</h2>
+      <p class="section-desc">模式可复制至 MES、WMS、CRM、OA；每系统一份矩阵表，纳入计算机化系统验证档案。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>系统角色</th>
+              <th>数据密级范围</th>
+              <th>允许操作</th>
+              <th>严禁操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>QC 分析员</td>
+              <td class="td-l4">L4（本人检验数据）</td>
+              <td>录入、查看本人数据、调用已生效方法</td>
+              <td>修改他人数据、审核、删除、修改方法参数</td>
+            </tr>
+            <tr>
+              <td>QC 负责人</td>
+              <td class="td-l4">L4（本组全部）</td>
+              <td>查看、审核、批准（电子签名）</td>
+              <td>录入本人审核的数据、删除、系统管理</td>
+            </tr>
+            <tr>
+              <td>QA 合规专员</td>
+              <td class="td-l4">L4（全部，只读）</td>
+              <td>查看审计追踪、导出合规报告</td>
+              <td>修改/录入检验数据</td>
+            </tr>
+            <tr>
+              <td>IT 系统管理员</td>
+              <td>系统层（不接触业务内容）</td>
+              <td>账号创建/禁用、角色分配、系统配置</td>
+              <td><strong>查看或修改检验结果</strong>；不得持有业务数据账号</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="redlines">
+      <h2>行业红线场景</h2>
+      <p class="section-desc">同一业务对象可能同时存在 L3（定义）与 L4（执行记录）两级，权限须分层设计。</p>
+
+      <article class="redline">
+        <h4>红线一：中药生产「经验参数」→ MES</h4>
+        <p>提取温度曲线、加水量等固化后为 <strong class="td-l3">L3 商业秘密</strong>；批次实际执行记录为 <strong class="td-l4">L4 合规数据</strong>。</p>
+        <ul>
+          <li>工艺参数<strong>修改权</strong>：工艺技术部门 + 变更控制审批。</li>
+          <li>车间操作员：仅<strong>执行/查看</strong>，不得调整参数。</li>
+        </ul>
+      </article>
+
+      <article class="redline">
+        <h4>红线二：GSP 销售流向数据 → CRM/WMS</h4>
+        <p>流向含终端医院/药店信息，属 <strong class="td-l3">L3 敏感经营数据</strong>；商务需用但须防离职带走。</p>
+        <ul>
+          <li><strong>行级权限</strong>：按「区域 + 品种」隔离（如华东商务只看华东品种）。</li>
+          <li><strong>导出权限</strong>单独管控，禁止默认批量导出终端明细。</li>
+        </ul>
+      </article>
+
+    </section>
+
+    <section id="governance">
+      <h2>密级定义与权限治理流程</h2>
+      <p class="section-desc">权限级别不能由 IT 单方定义；建议三方会签 + 定期复核 + 人事异动联动。</p>
+
+      <div class="flow-section">
+        <h3>三方会签定级流程</h3>
+        <p class="flow-caption">输出经质量负责人批准的各系统《计算机化系统权限矩阵表》，飞检可调阅。</p>
+        <div class="flow-track">
+          <div class="flow-step"><div class="flow-step-inner"><h4>业务负责人</h4><p>界定敏感数据与访问需求</p></div></div>
+          <div class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></div>
+          <div class="flow-step"><div class="flow-step-inner"><h4>QA 审核</h4><p>职责分离与审计追踪</p></div></div>
+          <div class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></div>
+          <div class="flow-step"><div class="flow-step-inner"><h4>IT/信息安全</h4><p>技术实现与定期复核</p></div></div>
+          <div class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></div>
+          <div class="flow-step"><div class="flow-step-inner"><h4>质量负责人批准</h4><p>矩阵表归档验证</p></div></div>
+        </div>
+      </div>
+
+      <div class="flow-section">
+        <h3>权限生命周期</h3>
+        <p class="flow-caption">入职授权走岗位模板；转岗/离职即时回收；至少每半年全量审计。</p>
+        <div class="flow-track">
+          <div class="flow-step"><div class="flow-step-inner"><h4>岗位模板</h4><p>最小权限集</p></div></div>
+          <div class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></div>
+          <div class="flow-step"><div class="flow-step-inner"><h4>运行时鉴权</h4><p>密级×操作</p></div></div>
+          <div class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></div>
+          <div class="flow-step"><div class="flow-step-inner"><h4>异动回收</h4><p>HR 事件触发</p></div></div>
+          <div class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></div>
+          <div class="flow-step"><div class="flow-step-inner"><h4>半年审计</h4><p>权限抽查对齐</p></div></div>
+        </div>
+      </div>
+
+      <div class="deliverable">
+        <h4>标准交付物清单</h4>
+        <ul>
+          <li>各系统（OA / LIMS / MES / CRM / WMS / BIP 等）《计算机化系统权限矩阵表》</li>
+          <li>数据密级与典型字段映射表（数据目录附录）</li>
+          <li>权限变更与审计追踪 SOP、IT 与 QA 联合复核记录</li>
+        </ul>
+      </div>
+      <p class="print-hint">可使用浏览器打印为 PDF，用于体系评审或验证归档引用。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    传统医药上市公司 · 数据架构与数据安全体系（静态说明文档）
+  </footer>
+  <script src="assets/diagrams.js" defer></script>
+</body>
+</html>
