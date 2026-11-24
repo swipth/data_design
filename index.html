@@ -6,7 +6,19 @@
   <title>传统医药上市公司 · 数据架构与数据安全</title>
   <link rel="stylesheet" href="assets/styles.css">
 </head>
-<body>
+<body class="is-locked">
+  <div class="access-gate" id="accessGate" role="dialog" aria-labelledby="accessTitle" aria-modal="true">
+    <div class="access-gate-card">
+      <h2 id="accessTitle">数据架构与安全</h2>
+      <p>请输入访问密码以查看内容</p>
+      <form id="accessForm" autocomplete="off">
+        <label for="accessPassword">访问密码</label>
+        <input id="accessPassword" name="password" type="password" inputmode="numeric" autocomplete="off" required autofocus>
+        <p class="access-error" id="accessError" role="alert"></p>
+        <button type="submit">进入</button>
+      </form>
+    </div>
+  </div>
   <header class="site-header">
     <div class="header-inner">
       <div class="brand">数据 <span>架构与安全</span></div>
@@ -440,6 +452,7 @@
   <footer class="site-footer">
     传统医药上市公司 · 数据架构与数据安全体系（静态说明文档）
   </footer>
+  <script src="assets/gate.js"></script>
   <script src="assets/diagrams.js" defer></script>
 </body>
 </html>

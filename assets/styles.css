@@ -37,6 +37,94 @@ body {
   background-attachment: fixed;
 }
 
+body.is-locked .site-header,
+body.is-locked .hero,
+body.is-locked main,
+body.is-locked .site-footer {
+  display: none;
+}
+
+.access-gate {
+  display: none;
+  position: relative;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: var(--gradient-hero);
+}
+
+body.is-locked .access-gate {
+  display: flex;
+}
+
+.access-gate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+}
+
+.access-gate-card {
+  width: 100%;
+  max-width: 22rem;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: var(--radius);
+  padding: 2rem 1.75rem;
+  box-shadow: var(--shadow-glow);
+  position: relative;
+  z-index: 1;
+}
+
+.access-gate-card h2 { margin: 0 0 0.35rem; font-size: 1.2rem; color: var(--text); }
+.access-gate-card p { margin: 0 0 1.25rem; font-size: 0.875rem; color: var(--text-muted); }
+.access-gate-card label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+  color: var(--text);
+}
+
+.access-gate-card input[type="password"] {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  font-size: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-family: inherit;
+}
+
+.access-gate-card input[type="password"]:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+.access-gate-card button {
+  width: 100%;
+  margin-top: 1rem;
+  padding: 0.65rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-family: inherit;
+  color: #fff;
+  background: var(--gradient-tech);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+}
+
+.access-gate-card button:hover { filter: brightness(1.05); }
+.access-error { min-height: 1.25rem; margin: 0.5rem 0 0; font-size: 0.8rem; color: #e11d48; }
+
 a { color: var(--accent-deep); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
