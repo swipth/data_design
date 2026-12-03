@@ -1,6 +1,6 @@
 (function () {
-  var STORAGE_KEY = "data_design_auth_v1";
-  var PASSCODE = "515";
+  var STORAGE_KEY = "data_design_auth_v2";
+  var PASSCODE = "114";
 
   function unlock() {
     document.body.classList.remove("is-locked");
